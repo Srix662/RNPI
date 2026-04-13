@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RNPI — Sistema Integral</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ─── Variables Globales ─── */
+    :root {
+      --navy:   #0d1f3c; --navy2:  #162b52; --teal:   #0e7490; --teal-l: #22d3ee;
+      --amber:  #f59e0b; --red:    #dc2626; --green:  #16a34a; --bg:     #f0f4f8;
+      --card:   #ffffff; --border: #d1dce9; --text:   #1e293b; --muted:  #64748b;
+      --radius: 10px; --shadow: 0 4px 24px rgba(13,31,60,.10);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    /* ─── Pantalla Login ─── */
+    #screen-login { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--navy) 0%, #0f3460 50%, #1a6b8a 100%); }
+    .login-card { background: var(--card); border-radius: 16px; padding: 3rem 2.5rem; width: 100%; max-width: 420px; box-shadow: 0 20px 60px rgba(0,0,0,.35); text-align: center; }
+    .login-logo { width: 56px; height: 56px; background: var(--navy); border-radius: 14px; display: grid; place-items: center; font-family: 'DM Serif Display', serif; font-size: 1.5rem; color: var(--teal-l); margin: 0 auto 1.25rem; }
+    .login-card h1 { font-family: 'DM Serif Display', serif; font-size: 1.5rem; color: var(--navy); }
+    .login-card p  { color: var(--muted); font-size: .85rem; margin-top: .35rem; margin-bottom: 2rem; }
+    #login-error { background: #fef2f2; border: 1px solid #fecaca; color: var(--red); border-radius: 8px; padding: .65rem 1rem; font-size: .83rem; margin-bottom: 1rem; display: none; }
+
+    /* ─── Interfaz Principal ─── */
+    #screen-main { display: none; }
+    header { background: linear-gradient(135deg, var(--navy) 0%, var(--navy2) 100%); color: #fff; padding: 0 2rem; height: 64px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 12px rgba(0,0,0,.25); position: sticky; top: 0; z-index: 100; }
+    
+    .header-left { display: flex; align-items: center; gap: 3rem; }
+    .logo { display: flex; align-items: center; gap: .75rem; }
+    .logo-badge { width: 36px; height: 36px; background: var(--teal); border-radius: 8px; display: grid; place-items: center; font-size: 1.1rem; font-weight: 700; color: #fff; }
+    .logo-text { font-family: 'DM Serif Display', serif; font-size: 1.1rem; line-height: 1.2; }
+    .logo-sub  { font-size: .7rem; opacity: .65; text-transform: uppercase; }
+    
+    /* ─── Navegación (TABS) ─── */
+    .nav-menu { display: flex; gap: 1.5rem; }
+    .nav-tab { color: rgba(255,255,255,0.6); text-decoration: none; font-size: .9rem; font-weight: 500; padding: .5rem 0; border-bottom: 2px solid transparent; transition: all .2s; cursor: pointer; }
+    .nav-tab:hover { color: #fff; }
+    .nav-tab.active { color: #fff; border-bottom-color: var(--teal-l); }
+    
+    .header-user { display: flex; align-items: center; gap: .75rem; font-size: .85rem; }
+    #btn-logout { background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2); color: #fff; padding: .35rem .85rem; border-radius: 6px; cursor: pointer; font-size: .8rem; font-family: inherit; transition: background .2s; }
+    #btn-logout:hover { background: rgba(255,255,255,.22); }
+
+    .container { max-width: 1280px; margin: 0 auto; padding: 2rem 1.5rem; }
+    .view-section { display: none; animation: fadeIn .3s ease; }
+    .view-section.active { display: block; }
+
+    .page-header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 1.75rem; flex-wrap: wrap; gap: 1rem; }
+    .page-title { font-family: 'DM Serif Display', serif; font-size: 1.8rem; color: var(--navy); }
+    .page-sub   { color: var(--muted); font-size: .85rem; margin-top: .2rem; }
+
+    /* ─── Tablas y Tarjetas ─── */
+    .toolbar { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; margin-bottom: 1.25rem; }
+    .search-wrap { position: relative; flex: 1; min-width: 240px; }
+    .search-wrap input { width: 100%; padding: .6rem 1rem .6rem 2.5rem; border: 1px solid var(--border); border-radius: var(--radius); font-family: inherit; font-size: .9rem; }
+    .card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); border: 1px solid var(--border); overflow: hidden; }
+    table { width: 100%; border-collapse: collapse; font-size: .875rem; }
+    th { padding: .85rem 1rem; text-align: left; font-weight: 600; color: var(--muted); font-size: .78rem; text-transform: uppercase; border-bottom: 1px solid var(--border); background: #f8fafc; }
+    td { padding: .85rem 1rem; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+    tr:hover td { background: #f8fafc; }
+
+    /* ─── Badges y Botones ─── */
+    .badge { display: inline-block; padding: .2rem .65rem; border-radius: 20px; font-size: .75rem; font-weight: 600; white-space: nowrap; }
+    .badge-green  { background: #dcfce7; color: #15803d; }
+    .badge-red    { background: #fee2e2; color: #b91c1c; }
+    .badge-navy   { background: #e0e7ff; color: #3730a3; }
+    .badge-teal   { background: #ccfbf1; color: #0f766e; }
+    .badge-amber  { background: #fef3c7; color: #b45309; }
+
+    .actions { display: flex; gap: .4rem; flex-wrap: nowrap; }
+    .btn-icon { width: 30px; height: 30px; border-radius: 6px; border: 1px solid var(--border); background: #fff; cursor: pointer; display: grid; place-items: center; color: var(--muted); transition: all .15s; }
+    .btn-icon:hover { border-color: var(--teal); color: var(--teal); background: #ecfeff; }
+    .btn-icon.danger:hover { border-color: var(--red); color: var(--red); background: #fef2f2; }
+    .btn-icon svg { width: 14px; height: 14px; }
+
+    .btn { display: inline-flex; align-items: center; gap: .45rem; padding: .6rem 1.25rem; border-radius: var(--radius); font-family: inherit; font-size: .875rem; font-weight: 500; cursor: pointer; border: none; transition: all .15s; }
+    .btn-primary   { background: var(--navy); color: #fff; }
+    .btn-primary:hover   { background: var(--navy2); }
+    .btn-secondary { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover { background: #f8fafc; }
+
+    /* ─── Formularios ─── */
+    .form-group { margin-bottom: 1.15rem; }
+    label { display: block; font-size: .82rem; font-weight: 600; color: var(--muted); margin-bottom: .4rem; text-transform: uppercase; }
+    input[type=text], input[type=email], input[type=password], input[type=date], select { width: 100%; padding: .6rem .9rem; border: 1px solid var(--border); border-radius: 8px; font-family: inherit; font-size: .9rem; background: #fff; }
+    input:focus, select:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 3px rgba(14,116,144,.12); }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
+    .span-2 { grid-column: span 2; }
+    .field-error { font-size: .78rem; color: var(--red); margin-top: .3rem; display: none; }
+    .section-title { font-size: 1rem; font-weight: 600; color: var(--teal); margin: 1.5rem 0 1rem; border-bottom: 2px solid #e2e8f0; padding-bottom: .4rem; }
+    .section-title:first-child { margin-top: 0; }
+
+    /* ─── Modales ─── */
+    .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.45); backdrop-filter: blur(2px); z-index: 200; display: none; align-items: center; justify-content: center; padding: 1rem; }
+    .overlay.open { display: flex; animation: fadeIn .2s ease both; }
+    .modal { background: var(--card); border-radius: 14px; width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,.3); }
+    .modal-wide { max-width: 850px; }
+    .modal-header { padding: 1.5rem 1.75rem 1rem; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); }
+    .modal-header h2 { font-family: 'DM Serif Display', serif; font-size: 1.3rem; color: var(--navy); }
+    .modal-body { padding: 1.5rem 1.75rem; }
+    .modal-footer { padding: 1rem 1.75rem 1.5rem; display: flex; justify-content: flex-end; gap: .75rem; border-top: 1px solid var(--border); }
+    .close-btn { width: 30px; height: 30px; border-radius: 6px; border: 1px solid var(--border); background: #fff; cursor: pointer; display: grid; place-items: center; color: var(--muted); transition: all .15s; }
+    .close-btn:hover { border-color: #999; color: var(--text); }
+
+    /* ─── Vista Detalle (Expediente y Personal) ─── */
+    .detail-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 1.25rem; margin-bottom: 1rem; }
+    .detail-card h3 { font-size: .95rem; color: var(--navy); margin-bottom: 1rem; text-transform: uppercase; letter-spacing: .05em; }
+    .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 2rem; }
+    .detail-item label { font-size: .75rem; font-weight: 600; color: var(--muted); text-transform: uppercase; display: block; margin-bottom: .2rem; }
+    .detail-item p { font-size: .95rem; color: var(--text); }
+    .detail-sep { grid-column: 1/-1; border: none; border-top: 1px solid var(--border); }
+    
+    .avatar-row { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
+    .avatar { width: 56px; height: 56px; border-radius: 50%; background: var(--navy); color: var(--teal-l); display: grid; place-items: center; font-family: 'DM Serif Display', serif; font-size: 1.4rem; flex-shrink: 0; }
+
+    /* ─── Modal Confirmación ─── */
+    .confirm-icon { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; margin: 0 auto 1rem; }
+    .confirm-icon.danger { background: #fee2e2; color: var(--red); }
+    .confirm-icon.warning { background: #fef3c7; color: var(--amber); }
+    #confirm-modal .modal-body { text-align: center; }
+    #confirm-modal h3 { font-family: 'DM Serif Display', serif; font-size: 1.2rem; margin-bottom: .5rem; }
+    #confirm-modal p  { color: var(--muted); font-size: .9rem; line-height: 1.5; }
+
+    /* Toasts y Utilidades */
+    #toast-container { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 999; display: flex; flex-direction: column; gap: .5rem; }
+    .toast { padding: .75rem 1.25rem; border-radius: 10px; font-size: .875rem; color: #fff; max-width: 320px; animation: slideInRight .3s ease, fadeOut .4s ease 3s both; box-shadow: 0 4px 20px rgba(0,0,0,.2); }
+    .toast.success { background: var(--green); }
+    .toast.error   { background: var(--red); }
+    .toast.info    { background: var(--teal); }
+
+    @keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
+    @keyframes slideInRight { from { opacity: 0; transform: translateX(40px) } to { opacity: 1; transform: none } }
+    @keyframes fadeOut { from { opacity: 1 } to { opacity: 0; pointer-events: none } }
+
+    /* ══════════════════════════════════════════
+       ─── Buscador CIE-10 (NUEVO) ───
+       ══════════════════════════════════════════ */
+    .cie10-wrap {
+      position: relative;
+    }
+    .cie10-wrap input[type=text] {
+      width: 100%;
+      padding: .6rem 2.6rem .6rem .9rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: .9rem;
+      background: #fff;
+      transition: border-color .2s;
+    }
+    .cie10-wrap input[type=text]:focus {
+      outline: none;
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(14,116,144,.12);
+    }
+    /* Icono lupa dentro del input */
+    .cie10-wrap .cie10-icon {
+      position: absolute;
+      right: .75rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+    }
+    /* Spinner de carga */
+    .cie10-wrap .cie10-spinner {
+      position: absolute;
+      right: .75rem;
+      top: 50%;
+      transform: translateY(-50%);
+      display: none;
+    }
+    .cie10-spinner::after {
+      content: '';
+      display: block;
+      width: 16px; height: 16px;
+      border: 2px solid var(--border);
+      border-top-color: var(--teal);
+      border-radius: 50%;
+      animation: spin .6s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Lista desplegable de resultados */
+    .cie10-results {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0; right: 0;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(13,31,60,.14);
+      z-index: 300;
+      max-height: 240px;
+      overflow-y: auto;
+      display: none;
+    }
+    .cie10-results.show { display: block; }
+    .cie10-results li {
+      list-style: none;
+      padding: .55rem .9rem;
+      cursor: pointer;
+      font-size: .875rem;
+      display: flex;
+      align-items: baseline;
+      gap: .6rem;
+      border-bottom: 1px solid #f1f5f9;
+      transition: background .12s;
+    }
+    .cie10-results li:last-child { border-bottom: none; }
+    .cie10-results li:hover,
+    .cie10-results li.cie10-active { background: #ecfeff; }
+    .cie10-results li .cie10-code {
+      font-size: .75rem;
+      font-weight: 700;
+      color: var(--teal);
+      min-width: 52px;
+      flex-shrink: 0;
+    }
+    .cie10-results li .cie10-desc {
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .cie10-results li.cie10-empty {
+      color: var(--muted);
+      cursor: default;
+      font-style: italic;
+      justify-content: center;
+    }
+    .cie10-results li.cie10-empty:hover { background: transparent; }
+
+    /* Chip de selección: aparece cuando el usuario elige una enfermedad */
+    .cie10-chip {
+      display: none;
+      align-items: center;
+      gap: .5rem;
+      margin-top: .5rem;
+      background: #ecfeff;
+      border: 1px solid #a5f3fc;
+      border-radius: 20px;
+      padding: .3rem .75rem;
+      font-size: .8rem;
+      color: #0f766e;
+      width: fit-content;
+    }
+    .cie10-chip.show { display: inline-flex; }
+    .cie10-chip button {
+      background: none; border: none; cursor: pointer;
+      color: #0f766e; font-size: .9rem; line-height: 1;
+      padding: 0; margin-left: .2rem;
+    }
+    .cie10-chip button:hover { color: var(--red); }
+  </style>
+</head>
+<body>
+
+<div id="screen-login">
+  <div class="login-card">
+    <div class="login-logo">R</div>
+    <h1>RNPI</h1>
+    <p>Red Nacional de Protección Infantil<br>Acceso al sistema</p>
+    <div id="login-error"></div>
+    <div class="form-group">
+      <label style="text-align:left" for="l-correo">Correo electrónico</label>
+      <input id="l-correo" type="text" placeholder="director@rnpi.gob.mx" autocomplete="username" />
+    </div>
+    <div class="form-group">
+      <label style="text-align:left" for="l-pass">Contraseña</label>
+      <input id="l-pass" type="password" placeholder="••••••••" autocomplete="current-password" />
+    </div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:.5rem" id="btn-login" onclick="login()">Iniciar sesión</button>
+  </div>
+</div>
+
+<div id="screen-main">
+  <header>
+    <div class="header-left">
+      <div class="logo">
+        <div class="logo-badge">R</div>
+        <div>
+          <div class="logo-text">RNPI</div>
+          <div class="logo-sub">Sistema Nacional</div>
+        </div>
+      </div>
+      <nav class="nav-menu">
+        <a class="nav-tab active" id="tab-nna" onclick="switchView('nna')">Expedientes NNA</a>
+        <a class="nav-tab" id="tab-personal" onclick="switchView('personal')">Gestión de Personal</a>
+      </nav>
+    </div>
+    <div class="header-user">
+      <span id="header-username">Usuario</span>
+      <button id="btn-logout" onclick="logout()">Cerrar sesión</button>
+    </div>
+  </header>
+
+  <div class="container">
+    
+    <div id="view-nna" class="view-section active">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Expedientes NNA</div>
+          <div class="page-sub">Gestión integral de Niños, Niñas y Adolescentes</div>
+        </div>
+        <button class="btn btn-primary" onclick="abrirFormularioNNA()">+ Nuevo Expediente</button>
+      </div>
+
+      <div class="card">
+        <table>
+          <thead>
+            <tr>
+              <th>ID / Folio</th>
+              <th>Nombre del Menor</th>
+              <th>Tutor a Cargo</th>
+              <th>Estatus Jurídico</th>
+              <th>Fecha Registro</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-nna-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="view-personal" class="view-section">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Gestión de Personal</div>
+          <div class="page-sub">Administración de voluntarios y empleados registrados</div>
+        </div>
+        <button class="btn btn-primary" onclick="openModalNuevoPersonal()">+ Registrar Personal</button>
+      </div>
+
+      <div class="toolbar">
+        <select id="filter-rol" onchange="filtrarPersonal()" style="width:auto;padding:.6rem .9rem;">
+          <option value="">Todos los roles</option>
+        </select>
+      </div>
+
+      <div class="card">
+        <div class="table-wrap">
+          <table id="tabla-personal">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Nombre</th>
+                <th>Correo</th>
+                <th>RFC</th>
+                <th>Rol</th>
+                <th>Estatus</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-personal">
+              <tr><td colspan="7" style="text-align:center;padding:2rem;">Cargando...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!--   MODAL: NUEVO EXPEDIENTE INTEGRAL                -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="overlay" id="modal-alta-nna" onclick="closeOnBackdrop(event, 'modal-alta-nna')">
+  <div class="modal modal-wide">
+    <div class="modal-header">
+      <h2>Registro de Nuevo Expediente Integral</h2>
+      <button class="close-btn" onclick="closeModal('modal-alta-nna')">X</button>
+    </div>
+    <div class="modal-body">
+      <div class="section-title">1. Datos del Menor (NNA)</div>
+      <div class="form-grid">
+        <div class="span-2"><label>Nombre Completo</label><input type="text" id="f-nna-nombre" placeholder="Ej. Juan Pérez García"></div>
+        <div><label>CURP</label><input type="text" placeholder="18 caracteres" style="text-transform:uppercase" maxlength="18"></div>
+        <div><label>Fecha de Nacimiento</label><input type="date"></div>
+        <div><label>Idioma (INALI)</label>
+          <select>
+            <option>Español</option>
+            <option>Náhuatl</option>
+            <option>Maya</option>
+            <option>Zapoteco</option>
+            <option>Mixteco</option>
+          </select>
+        </div>
+        <div><label>Discapacidad</label>
+          <select>
+            <option>Ninguna</option>
+            <option>Física / Motriz</option>
+            <option>Visual</option>
+            <option>Auditiva</option>
+            <option>Intelectual</option>
+            <option>Psicosocial / Cognitiva</option>
+            <option>Múltiple</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="section-title">2. Datos del Tutor Responsable</div>
+      <div class="form-grid">
+        <div class="span-2"><label>Nombre Completo</label><input type="text" id="f-tutor-nombre" placeholder="Ej. María García López"></div>
+        <div><label>CURP Tutor *</label><input type="text" id="f-tutor-curp" placeholder="Obligatorio (18 carac)" style="text-transform:uppercase" maxlength="18"></div>
+        <div><label>Teléfono</label><input type="text" id="f-tutor-tel" placeholder="A 10 dígitos"></div>
+
+        <!-- ══════════════════════════════════════════
+             BUSCADOR CIE-10 (reemplaza al <select>)
+             ══════════════════════════════════════════ -->
+        <div class="span-2">
+          <label>Padecimiento (Catálogo CIE-10 — busca por nombre o código)</label>
+          <div class="cie10-wrap" id="cie10-wrap">
+            <input
+              type="text"
+              id="f-cie10-input"
+              placeholder="Ej: diabetes, hipertensión, A10.1…"
+              autocomplete="off"
+              oninput="cie10Buscar(this.value)"
+              onkeydown="cie10KeyNav(event)"
+            />
+            <!-- Icono lupa (se oculta mientras carga) -->
+            <span class="cie10-icon" id="cie10-icon">
+              <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="9" cy="9" r="6"/><path d="M15 15l3 3"/>
+              </svg>
+            </span>
+            <!-- Spinner -->
+            <span class="cie10-spinner" id="cie10-spinner"></span>
+            <!-- Lista de resultados -->
+            <ul class="cie10-results" id="cie10-results" role="listbox"></ul>
+          </div>
+          <!-- Chip: enfermedad seleccionada -->
+          <div class="cie10-chip" id="cie10-chip">
+            <svg width="13" height="13" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd"/></svg>
+            <span id="cie10-chip-label"></span>
+            <button type="button" onclick="cie10Limpiar()" title="Quitar selección">✕</button>
+          </div>
+          <!-- Campo oculto que guarda el código seleccionado -->
+          <input type="hidden" id="f-tutor-cie10" value="NINGUNA" />
+        </div>
+      </div>
+
+      <div class="section-title">3. Hecho Victimal y Expediente</div>
+      <div class="form-grid">
+        <div class="span-2"><label>Nombre de la Víctima (Madre)</label><input type="text" id="f-hecho-madre"></div>
+        <div><label>Fecha del Hecho</label><input type="date" id="f-hecho-fecha"></div>
+        <div><label>Expediente Jurídico</label><input type="text" id="f-hecho-exp" placeholder="Ej. CARP-1234"></div>
+        <div class="span-2"><label>Delito Tipificado</label>
+          <select id="f-hecho-delito"></select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-alta-nna')">Cancelar</button>
+      <button class="btn btn-primary" onclick="guardarExpediente()">Guardar Expediente</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Detalle NNA -->
+<div class="overlay" id="modal-detalle-nna" onclick="closeOnBackdrop(event, 'modal-detalle-nna')">
+  <div class="modal modal-wide">
+    <div class="modal-header">
+      <h2>Expediente Integral RNPI</h2>
+      <button class="close-btn" onclick="closeModal('modal-detalle-nna')">X</button>
+    </div>
+    <div class="modal-body">
+      <div class="detail-card">
+        <h3>Información del Menor</h3>
+        <div class="detail-grid">
+          <div class="detail-item"><label>Nombre Completo</label><p id="det-nna-nombre"></p></div>
+          <div class="detail-item"><label>CURP</label><p id="det-nna-curp"></p></div>
+          <div class="detail-item"><label>Fecha Nac.</label><p id="det-nna-fecha"></p></div>
+          <div class="detail-item"><label>Idioma (INALI)</label><p id="det-nna-idioma"></p></div>
+        </div>
+      </div>
+      <div class="detail-card">
+        <h3>Contexto Familiar (Tutor)</h3>
+        <div class="detail-grid">
+          <div class="detail-item"><label>Nombre del Tutor</label><p id="det-tutor-nombre"></p></div>
+          <div class="detail-item"><label>Contacto</label><p id="det-tutor-tel"></p></div>
+          <div class="detail-item span-2"><label>Condición Médica (CIE-10)</label><p id="det-tutor-salud" class="badge badge-amber"></p></div>
+        </div>
+      </div>
+      <div class="detail-card">
+        <h3>Hecho Victimal</h3>
+        <div class="detail-grid">
+          <div class="detail-item"><label>Expediente</label><p id="det-hecho-exp"></p></div>
+          <div class="detail-item"><label>Delito</label><p id="det-hecho-delito"></p></div>
+          <div class="detail-item span-2"><label>Víctima Madre</label><p id="det-hecho-madre"></p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Form Personal -->
+<div class="overlay" id="modal-form-personal" onclick="closeOnBackdrop(event,'modal-form-personal')">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modal-pers-title">Registrar Personal</h2>
+      <button class="close-btn" onclick="closeModal('modal-form-personal')">X</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="f-id" />
+      <div class="form-grid" style="grid-template-columns: 1fr 1fr;">
+        <div class="span-2"><label>Nombre completo</label><input type="text" id="f-nombre" /></div>
+        <div><label>RFC</label><input type="text" id="f-rfc" style="text-transform:uppercase" /></div>
+        <div><label>CURP</label><input type="text" id="f-curp" style="text-transform:uppercase" /></div>
+        <div><label>Correo</label><input type="email" id="f-correo" /></div>
+        <div><label>Rol</label><select id="f-rol"><option value="">— Seleccionar —</option></select></div>
+        <div id="wrap-password"><label>Contraseña</label><input type="password" id="f-password" /></div>
+        <div id="wrap-password2"><label>Confirmar</label><input type="password" id="f-password2" /></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-form-personal')">Cancelar</button>
+      <button class="btn btn-primary" onclick="guardarPersonal()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Detalle Personal -->
+<div class="overlay" id="modal-detalle-personal" onclick="closeOnBackdrop(event,'modal-detalle-personal')">
+  <div class="modal modal-wide">
+    <div class="modal-header">
+      <h2>Datos del Personal</h2>
+      <button class="close-btn" onclick="closeModal('modal-detalle-personal')">X</button>
+    </div>
+    <div class="modal-body">
+      <div class="avatar-row">
+        <div class="avatar" id="det-avatar">–</div>
+        <div>
+          <div style="font-family:'DM Serif Display',serif;font-size:1.2rem" id="det-nombre">–</div>
+          <div id="det-badge" style="margin-top:.3rem"></div>
+        </div>
+      </div>
+      <div class="detail-grid">
+        <div class="detail-item"><label>RFC</label><p id="det-rfc">–</p></div>
+        <div class="detail-item"><label>CURP</label><p id="det-curp">–</p></div>
+        <hr class="detail-sep">
+        <div class="detail-item"><label>Correo</label><p id="det-correo">–</p></div>
+        <div class="detail-item"><label>Rol</label><p id="det-rol">–</p></div>
+        <div class="detail-item"><label>Estatus</label><p id="det-activo">–</p></div>
+        <div class="detail-item"><label>ID de registro</label><p id="det-id">–</p></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-detalle-personal')">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Confirmación -->
+<div class="overlay" id="confirm-modal-overlay" onclick="closeOnBackdrop(event,'confirm-modal-overlay')">
+  <div class="modal" id="confirm-modal" style="max-width:420px">
+    <div class="modal-body" style="padding-top:2rem">
+      <div class="confirm-icon" id="confirm-icon"></div>
+      <h3 id="confirm-title">¿Confirmar acción?</h3>
+      <p id="confirm-message">Esta acción no se puede deshacer.</p>
+    </div>
+    <div class="modal-footer" style="justify-content:center;gap:1rem">
+      <button class="btn btn-secondary" onclick="closeModal('confirm-modal-overlay')">Cancelar</button>
+      <button class="btn" id="confirm-action-btn" onclick="ejecutarConfirmacion()">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+
+<script>
+// ==========================================
+// 1. NAVEGACIÓN Y VISTAS
+// ==========================================
+function switchView(viewName) {
+  document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));
+  document.getElementById(`view-${viewName}`).classList.add('active');
+  document.getElementById(`tab-${viewName}`).classList.add('active');
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function closeOnBackdrop(e, id) { if (e.target.id === id) closeModal(id); }
+
+function toast(msg, tipo = 'info') {
+  const t = document.createElement('div'); t.className = `toast ${tipo}`; t.textContent = msg;
+  document.getElementById('toast-container').appendChild(t); setTimeout(() => t.remove(), 3800);
+}
+
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+let confirmCallback = null;
+
+function mostrarConfirm({ icon, title, message, btnClass, btnText, callback }) {
+  confirmCallback = callback;
+  const iconEl = document.getElementById('confirm-icon');
+  iconEl.className = `confirm-icon ${icon}`;
+  if (icon === 'danger') {
+    iconEl.innerHTML = `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>`;
+  } else if (icon === 'warning') {
+    iconEl.innerHTML = `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`;
+  } else {
+    iconEl.innerHTML = `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><polyline points="9 12 11 14 15 10"/></svg>`;
+  }
+  document.getElementById('confirm-title').textContent = title;
+  document.getElementById('confirm-message').innerHTML = message;
+  const btn = document.getElementById('confirm-action-btn');
+  btn.className = `btn ${btnClass}`;
+  btn.textContent = btnText;
+  openModal('confirm-modal-overlay');
+}
+
+function ejecutarConfirmacion() {
+  if (confirmCallback) confirmCallback();
+}
+
+
+// ==========================================
+// 2. BUSCADOR CIE-10 (NUEVO)
+// ==========================================
+
+let cie10Timeout  = null;   // debounce
+let cie10Selected = 0;      // índice del ítem resaltado con teclado
+
+/**
+ * Se llama con cada tecla en el input del buscador.
+ * Espera 350 ms después de que el usuario para de escribir antes de consultar.
+ */
+function cie10Buscar(q) {
+  clearTimeout(cie10Timeout);
+  const lista = document.getElementById('cie10-results');
+
+  // Si el campo está vacío, cerrar lista y resetear selección
+  if (!q || q.trim().length < 2) {
+    lista.innerHTML = '';
+    lista.classList.remove('show');
+    return;
+  }
+
+  // Mostrar spinner, ocultar lupa
+  document.getElementById('cie10-icon').style.display    = 'none';
+  document.getElementById('cie10-spinner').style.display = 'block';
+
+  cie10Timeout = setTimeout(async () => {
+    try {
+      const res = await fetch(`${API}/catalogos/cie10_buscar?q=${encodeURIComponent(q.trim())}`);
+      const data = await res.json();
+      cie10RenderLista(data);
+    } catch {
+      cie10RenderLista([]);
+    } finally {
+      document.getElementById('cie10-icon').style.display    = 'flex';
+      document.getElementById('cie10-spinner').style.display = 'none';
+    }
+  }, 350);
+}
+
+/** Dibuja los resultados en el <ul> */
+function cie10RenderLista(items) {
+  const lista = document.getElementById('cie10-results');
+  cie10Selected = -1;
+
+  if (!items.length) {
+    lista.innerHTML = `<li class="cie10-empty">Sin resultados para esta búsqueda</li>`;
+    lista.classList.add('show');
+    return;
+  }
+
+  lista.innerHTML = items.map((item, i) => `
+    <li role="option" tabindex="-1"
+        onmousedown="cie10Elegir('${esc(item.codigo_subcategoria)}', '${esc(item.descripcion)}')"
+        onmouseover="cie10Hover(${i})">
+      <span class="cie10-code">${esc(item.codigo_subcategoria)}</span>
+      <span class="cie10-desc">${esc(item.descripcion)}</span>
+    </li>
+  `).join('');
+  lista.classList.add('show');
+}
+
+/** Navegación por teclado (↑ ↓ Enter Escape) */
+function cie10KeyNav(e) {
+  const lista = document.getElementById('cie10-results');
+  const items = lista.querySelectorAll('li:not(.cie10-empty)');
+
+  if (!lista.classList.contains('show') || !items.length) return;
+
+  if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    cie10Selected = Math.min(cie10Selected + 1, items.length - 1);
+    cie10ResaltarActivo(items);
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    cie10Selected = Math.max(cie10Selected - 1, 0);
+    cie10ResaltarActivo(items);
+  } else if (e.key === 'Enter' && cie10Selected >= 0) {
+    e.preventDefault();
+    items[cie10Selected].dispatchEvent(new Event('mousedown'));
+  } else if (e.key === 'Escape') {
+    lista.classList.remove('show');
+  }
+}
+
+function cie10Hover(idx) {
+  cie10Selected = idx;
+  const items = document.querySelectorAll('#cie10-results li:not(.cie10-empty)');
+  cie10ResaltarActivo(items);
+}
+
+function cie10ResaltarActivo(items) {
+  items.forEach((li, i) => li.classList.toggle('cie10-active', i === cie10Selected));
+}
+
+/** El usuario seleccionó una enfermedad */
+function cie10Elegir(codigo, descripcion) {
+  // Guardar el código en el campo hidden que usará guardarExpediente()
+  document.getElementById('f-tutor-cie10').value = codigo;
+
+  // Limpiar input de búsqueda y cerrar lista
+  document.getElementById('f-cie10-input').value = '';
+  document.getElementById('cie10-results').classList.remove('show');
+
+  // Mostrar chip con la selección
+  document.getElementById('cie10-chip-label').textContent = `${codigo} — ${descripcion}`;
+  document.getElementById('cie10-chip').classList.add('show');
+}
+
+/** Quitar la selección actual */
+function cie10Limpiar() {
+  document.getElementById('f-tutor-cie10').value      = 'NINGUNA';
+  document.getElementById('cie10-chip-label').textContent = '';
+  document.getElementById('cie10-chip').classList.remove('show');
+  document.getElementById('f-cie10-input').value      = '';
+  document.getElementById('f-cie10-input').focus();
+}
+
+/** Cerrar la lista si el usuario hace clic fuera del buscador */
+document.addEventListener('click', (e) => {
+  if (!document.getElementById('cie10-wrap').contains(e.target)) {
+    document.getElementById('cie10-results').classList.remove('show');
+  }
+});
+
+
+// ==========================================
+// 3. MÓDULO NNA (CONECTADO A BD REAL)
+// ==========================================
+let EXPEDIENTES_REALES = [];
+
+function abrirFormularioNNA() {
+  // Limpiar campos del formulario
+  document.getElementById('f-nna-nombre').value  = '';
+  document.getElementById('f-tutor-nombre').value = '';
+  document.getElementById('f-tutor-curp').value   = '';
+  document.getElementById('f-tutor-tel').value    = '';
+  document.getElementById('f-hecho-madre').value  = '';
+  document.getElementById('f-hecho-fecha').value  = '';
+  document.getElementById('f-hecho-exp').value    = '';
+
+  // Resetear buscador CIE-10
+  cie10Limpiar();
+  document.getElementById('cie10-results').classList.remove('show');
+
+  // Solo cargar el catálogo de delitos (CIE-10 es bajo demanda)
+  cargarCatalogosNNA();
+
+  openModal('modal-alta-nna');
+}
+
+async function cargarCatalogosNNA() {
+  // Solo cargamos el catálogo de delitos; CIE-10 se busca en tiempo real
+  try {
+    const resDel = await apiFetch('/catalogos/delitos');
+    if (resDel && resDel.ok) {
+      const data = await resDel.json();
+      const selectDel = document.getElementById('f-hecho-delito');
+      selectDel.innerHTML = '<option value="">-- Seleccione un Delito --</option>';
+      data.forEach(delito => {
+        selectDel.innerHTML += `<option value="${delito}">${delito}</option>`;
+      });
+    }
+  } catch (e) { console.error("Error cargando Delitos", e); }
+}
+
+async function cargarExpedientes() {
+  const res = await apiFetch('/expedientes');
+  if (!res) return;
+  EXPEDIENTES_REALES = await res.json();
+  renderTablaNNA();
+}
+
+function renderTablaNNA() {
+  const tbody = document.getElementById('tabla-nna-body');
+  if (!EXPEDIENTES_REALES.length) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:2rem;">Sin expedientes en la Base de Datos</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = EXPEDIENTES_REALES.map((d, i) => `
+    <tr>
+      <td><strong>${d.id}</strong></td>
+      <td>${d.nombre}<br><small style="color:var(--muted)">${d.curp}</small></td>
+      <td>${d.tutor.nombre}</td>
+      <td><span class="badge ${d.badge}">${d.estatus}</span></td>
+      <td>${d.fecha}</td>
+      <td>
+        <div class="actions">
+          <button class="btn-icon" title="Ver Expediente Integral" onclick="verDetalleNNA(${i})">
+            <svg viewBox="0 0 20 20" fill="currentColor"><path d="M10 12.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z"/><path fill-rule="evenodd" d="M.664 10.59a1.651 1.651 0 010-1.186A10.004 10.004 0 0110 3c4.257 0 7.893 2.66 9.336 6.41.147.381.146.804 0 1.186A10.004 10.004 0 0110 17c-4.257 0-7.893-2.66-9.336-6.41zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"/></svg>
+          </button>
+          <button class="btn-icon danger" title="Eliminar Expediente" onclick="confirmarEliminarNNA(${i})">
+            <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M8.75 1A2.75 2.75 0 006 3.75v.443c-.795.077-1.584.176-2.365.298a.75.75 0 10.23 1.482l.149-.022.841 10.518A2.75 2.75 0 007.596 19h4.807a2.75 2.75 0 002.742-2.53l.841-10.52.149.023a.75.75 0 00.23-1.482A41.03 41.03 0 0014 4.193V3.75A2.75 2.75 0 0011.25 1h-2.5zM10 4c.84 0 1.673.025 2.5.075V3.75c0-.69-.56-1.25-1.25-1.25h-2.5c-.69 0-1.25.56-1.25 1.25v.325C8.327 4.025 9.16 4 10 4zM8.58 7.72a.75.75 0 00-1.5.06l.3 7.5a.75.75 0 101.5-.06l-.3-7.5zm4.34.06a.75.75 0 10-1.5-.06l-.3 7.5a.75.75 0 101.5.06l.3-7.5z" clip-rule="evenodd"/></svg>
+          </button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+async function guardarExpediente() {
+  const curpTutor = document.getElementById('f-tutor-curp').value.toUpperCase();
+  if (!curpTutor || curpTutor.length < 10) { toast('La CURP del tutor es obligatoria', 'error'); return; }
+
+  const body = {
+    nna_nombre:          document.getElementById('f-nna-nombre').value,
+    tutor_nombre:        document.getElementById('f-tutor-nombre').value,
+    tutor_curp:          curpTutor,
+    tutor_telefono:      document.getElementById('f-tutor-tel').value,
+    cie10_codigo:        document.getElementById('f-tutor-cie10').value,   // campo hidden
+    victima_madre:       document.getElementById('f-hecho-madre').value,
+    fecha_hecho:         document.getElementById('f-hecho-fecha').value,
+    expediente_juridico: document.getElementById('f-hecho-exp').value,
+    delito:              document.getElementById('f-hecho-delito').value
+  };
+
+  try {
+    const res = await apiFetch('/expedientes', { method: 'POST', body: JSON.stringify(body) });
+    if (!res.ok) throw new Error("Error al guardar");
+    toast('Expediente Integral almacenado en BD', 'success');
+    closeModal('modal-alta-nna');
+    cargarExpedientes();
+  } catch(e) { toast('Error al conectar con la BD', 'error'); }
+}
+
+function verDetalleNNA(index) {
+  const d = EXPEDIENTES_REALES[index];
+  document.getElementById('det-nna-nombre').innerText  = d.nombre;
+  document.getElementById('det-nna-curp').innerText    = d.curp;
+  document.getElementById('det-nna-fecha').innerText   = d.fecha_nac;
+  document.getElementById('det-nna-idioma').innerText  = d.idioma;
+  document.getElementById('det-tutor-nombre').innerText = d.tutor.nombre;
+  document.getElementById('det-tutor-tel').innerText   = d.tutor.telefono;
+  document.getElementById('det-tutor-salud').innerText = d.tutor.cie10;
+  document.getElementById('det-hecho-exp').innerText   = d.hecho.exp;
+  document.getElementById('det-hecho-delito').innerText = d.hecho.delito;
+  document.getElementById('det-hecho-madre').innerText = d.hecho.madre;
+  openModal('modal-detalle-nna');
+}
+
+function confirmarEliminarNNA(index) {
+  mostrarConfirm({
+    icon: 'danger', title: 'Eliminar Expediente',
+    message: `¿Está seguro de eliminar este expediente? Esta acción borrará todo su historial en el sistema de demostración.`,
+    btnClass: 'btn-danger', btnText: 'Eliminar Expediente',
+    callback: () => {
+      EXPEDIENTES_REALES.splice(index, 1);
+      toast('Expediente NNA eliminado exitosamente', 'success');
+      closeModal('confirm-modal-overlay');
+      renderTablaNNA();
+    }
+  });
+}
+
+
+// ==========================================
+// 4. MÓDULO PERSONAL (Backend Real)
+// ==========================================
+const API = 'http://localhost:8000';
+let TOKEN       = localStorage.getItem('rnpi_token') || '';
+let USUARIO     = JSON.parse(localStorage.getItem('rnpi_user') || 'null');
+let ROLES       = [];
+let PERSONAL_ALL = [];
+
+async function apiFetch(path, opts = {}) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (TOKEN) headers['Authorization'] = `Bearer ${TOKEN}`;
+  const res = await fetch(API + path, { ...opts, headers: { ...headers, ...opts.headers } });
+  if (res.status === 401) { logout(); return null; }
+  return res;
+}
+
+async function login() {
+  const correo = document.getElementById('l-correo').value.trim();
+  const pass   = document.getElementById('l-pass').value;
+  if (!correo || !pass) {
+    document.getElementById('login-error').style.display = 'block';
+    document.getElementById('login-error').innerText = 'Llene los campos';
+    return;
+  }
+  const body = new URLSearchParams({ username: correo, password: pass });
+  try {
+    const res = await fetch(API + '/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body });
+    if (!res.ok) throw new Error("Credenciales incorrectas");
+    const data = await res.json();
+    TOKEN = data.access_token; USUARIO = data.usuario;
+    localStorage.setItem('rnpi_token', TOKEN); localStorage.setItem('rnpi_user', JSON.stringify(USUARIO));
+    iniciarApp();
+  } catch(e) {
+    document.getElementById('login-error').style.display = 'block';
+    document.getElementById('login-error').innerText = e.message;
+  }
+}
+
+function logout() {
+  TOKEN = ''; USUARIO = null;
+  localStorage.removeItem('rnpi_token'); localStorage.removeItem('rnpi_user');
+  document.getElementById('screen-main').style.display  = 'none';
+  document.getElementById('screen-login').style.display = 'flex';
+}
+
+function iniciarApp() {
+  document.getElementById('screen-login').style.display = 'none';
+  document.getElementById('screen-main').style.display  = 'block';
+  document.getElementById('header-username').textContent = USUARIO ? USUARIO.nombre_completo : 'Usuario';
+  cargarCatalogosNNA();
+  cargarExpedientes();
+  cargarRoles();
+  cargarPersonal();
+}
+
+if (TOKEN) iniciarApp();
+
+async function cargarRoles() {
+  const res = await apiFetch('/cat_roles'); if (!res) return;
+  ROLES = await res.json();
+  const selForm   = document.getElementById('f-rol');
+  const selFilter = document.getElementById('filter-rol');
+  ROLES.forEach(r => {
+    selForm.innerHTML   += `<option value="${r.id_rol}">${r.nombre_rol}</option>`;
+    selFilter.innerHTML += `<option value="${r.id_rol}">${r.nombre_rol}</option>`;
+  });
+}
+
+async function cargarPersonal() {
+  const res = await apiFetch('/personal'); if (!res) return;
+  PERSONAL_ALL = await res.json();
+  filtrarPersonal();
+}
+
+function filtrarPersonal() {
+  const rolId = document.getElementById('filter-rol').value;
+  const arr   = rolId ? PERSONAL_ALL.filter(p => String(p.id_rol) === rolId) : PERSONAL_ALL;
+  const tbody = document.getElementById('tbody-personal');
+
+  if (!arr.length) { tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:2rem;">Sin registros</td></tr>`; return; }
+
+  tbody.innerHTML = arr.map(p => {
+    const nombreRol = ROLES.find(r => r.id_rol == p.id_rol)?.nombre_rol || 'Rol';
+    return `<tr>
+      <td>${p.id_personal}</td>
+      <td><strong>${esc(p.nombre_completo)}</strong></td>
+      <td>${esc(p.correo)}</td>
+      <td>${esc(p.rfc)}</td>
+      <td><span class="badge badge-navy">${nombreRol}</span></td>
+      <td>${p.activo ? '<span class="badge badge-green">Activo</span>' : '<span class="badge badge-red">Inactivo</span>'}</td>
+      <td>
+        <div class="actions">
+          <button class="btn-icon" title="Ver detalle" onclick="verDetallePersonal(${p.id_personal})">
+            <svg viewBox="0 0 20 20" fill="currentColor"><path d="M10 12.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z"/><path fill-rule="evenodd" d="M.664 10.59a1.651 1.651 0 010-1.186A10.004 10.004 0 0110 3c4.257 0 7.893 2.66 9.336 6.41.147.381.146.804 0 1.186A10.004 10.004 0 0110 17c-4.257 0-7.893-2.66-9.336-6.41zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"/></svg>
+          </button>
+          <button class="btn-icon" title="Editar" onclick="openModalEditarPersonal(${p.id_personal})">
+            <svg viewBox="0 0 20 20" fill="currentColor"><path d="M5.433 13.917l1.262-3.155A4 4 0 017.58 9.42l6.92-6.918a2.121 2.121 0 013 3l-6.92 6.918c-.383.383-.84.685-1.343.886l-3.154 1.262a.5.5 0 01-.65-.65z"/><path d="M3.5 5.75c0-.69.56-1.25 1.25-1.25H10A.75.75 0 0010 3H4.75A2.75 2.75 0 002 5.75v9.5A2.75 2.75 0 004.75 18h9.5A2.75 2.75 0 0017 15.25V10a.75.75 0 00-1.5 0v5.25c0 .69-.56 1.25-1.25 1.25h-9.5c-.69 0-1.25-.56-1.25-1.25v-9.5z"/></svg>
+          </button>
+          <button class="btn-icon" title="${p.activo ? 'Revocar acceso' : 'Restaurar acceso'}" onclick="confirmarAcceso(${p.id_personal},${p.activo})">
+            ${p.activo
+              ? `<svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 1a4.5 4.5 0 00-4.5 4.5V9H5a2 2 0 00-2 2v6a2 2 0 002 2h10a2 2 0 002-2v-6a2 2 0 00-2-2h-.5V5.5A4.5 4.5 0 0010 1zm3 8V5.5a3 3 0 10-6 0V9h6z" clip-rule="evenodd"/></svg>`
+              : `<svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M14.5 1A4.5 4.5 0 0010 5.5V9H3a2 2 0 00-2 2v6a2 2 0 002 2h10a2 2 0 002-2v-6a2 2 0 00-2-2h-1V5.5a3 3 0 116 0v2.75a.75.75 0 001.5 0V5.5A4.5 4.5 0 0014.5 1z" clip-rule="evenodd"/></svg>`}
+          </button>
+          <button class="btn-icon danger" title="Eliminar" onclick="confirmarEliminarPersonal(${p.id_personal})">
+            <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M8.75 1A2.75 2.75 0 006 3.75v.443c-.795.077-1.584.176-2.365.298a.75.75 0 10.23 1.482l.149-.022.841 10.518A2.75 2.75 0 007.596 19h4.807a2.75 2.75 0 002.742-2.53l.841-10.52.149.023a.75.75 0 00.23-1.482A41.03 41.03 0 0014 4.193V3.75A2.75 2.75 0 0011.25 1h-2.5zM10 4c.84 0 1.673.025 2.5.075V3.75c0-.69-.56-1.25-1.25-1.25h-2.5c-.69 0-1.25.56-1.25 1.25v.325C8.327 4.025 9.16 4 10 4zM8.58 7.72a.75.75 0 00-1.5.06l.3 7.5a.75.75 0 101.5-.06l-.3-7.5zm4.34.06a.75.75 0 10-1.5-.06l-.3 7.5a.75.75 0 101.5.06l.3-7.5z" clip-rule="evenodd"/></svg>
+          </button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// ── Funciones CRUD y Modales de Personal ──
+
+async function verDetallePersonal(id) {
+  try {
+    const res = await apiFetch(`/personal/${id}`); if (!res) return;
+    const p = await res.json();
+    const initials  = p.nombre_completo.split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase();
+    const nombreRolStr = ROLES.find(r => r.id_rol == p.id_rol)?.nombre_rol || 'Rol';
+    document.getElementById('det-avatar').textContent  = initials;
+    document.getElementById('det-nombre').textContent  = p.nombre_completo;
+    document.getElementById('det-badge').innerHTML     = `<span class="badge ${p.activo ? 'badge-green' : 'badge-red'}">${p.activo ? 'Activo' : 'Inactivo'}</span> <span class="badge badge-navy">${nombreRolStr}</span>`;
+    document.getElementById('det-rfc').textContent     = p.rfc;
+    document.getElementById('det-curp').textContent    = p.curp;
+    document.getElementById('det-correo').textContent  = p.correo;
+    document.getElementById('det-rol').textContent     = nombreRolStr;
+    document.getElementById('det-activo').innerHTML    = p.activo ? '<span class="badge badge-green">Activo</span>' : '<span class="badge badge-red">Inactivo</span>';
+    document.getElementById('det-id').textContent      = `#${p.id_personal}`;
+    openModal('modal-detalle-personal');
+  } catch(e) { toast('Error al cargar detalle', 'error'); }
+}
+
+function openModalNuevoPersonal() {
+  document.getElementById('f-id').value       = '';
+  document.getElementById('f-nombre').value   = '';
+  document.getElementById('f-rfc').value      = '';
+  document.getElementById('f-curp').value     = '';
+  document.getElementById('f-correo').value   = '';
+  document.getElementById('f-rol').value      = '';
+  document.getElementById('wrap-password').style.display  = '';
+  document.getElementById('wrap-password2').style.display = '';
+  document.getElementById('modal-pers-title').innerText   = 'Registrar Personal';
+  openModal('modal-form-personal');
+}
+
+function openModalEditarPersonal(id) {
+  const p = PERSONAL_ALL.find(x => x.id_personal === id); if (!p) return;
+  document.getElementById('f-id').value     = p.id_personal;
+  document.getElementById('f-nombre').value = p.nombre_completo;
+  document.getElementById('f-rfc').value    = p.rfc;
+  document.getElementById('f-curp').value   = p.curp;
+  document.getElementById('f-correo').value = p.correo;
+  document.getElementById('f-rol').value    = p.id_rol;
+  document.getElementById('wrap-password').style.display  = 'none';
+  document.getElementById('wrap-password2').style.display = 'none';
+  document.getElementById('modal-pers-title').innerText   = 'Editar Personal';
+  openModal('modal-form-personal');
+}
+
+async function guardarPersonal() {
+  const id   = document.getElementById('f-id').value;
+  const body = {
+    nombre_completo: document.getElementById('f-nombre').value,
+    rfc:    document.getElementById('f-rfc').value,
+    curp:   document.getElementById('f-curp').value,
+    correo: document.getElementById('f-correo').value,
+    id_rol: Number(document.getElementById('f-rol').value)
+  };
+  if (!id) body.contrasena = document.getElementById('f-password').value;
+
+  const method = id ? 'PUT' : 'POST';
+  const url    = id ? `/personal/${id}` : '/personal';
+  try {
+    const res = await apiFetch(url, { method, body: JSON.stringify(body) });
+    if (!res.ok) throw new Error("Error al guardar");
+    toast('Personal guardado exitosamente', 'success');
+    closeModal('modal-form-personal');
+    cargarPersonal();
+  } catch(e) { toast('Error de validación', 'error'); }
+}
+
+function confirmarAcceso(id, activo) {
+  const p      = PERSONAL_ALL.find(x => x.id_personal === id);
+  const nombre = p ? p.nombre_completo : `#${id}`;
+  if (activo) {
+    mostrarConfirm({
+      icon: 'warning', title: 'Revocar acceso',
+      message: `¿Desea revocar el acceso al sistema de <strong>${esc(nombre)}</strong>? El registro se conservará pero no podrá iniciar sesión.`,
+      btnClass: 'btn-warning', btnText: 'Revocar acceso',
+      callback: () => toggleAcceso(id, false)
+    });
+  } else {
+    mostrarConfirm({
+      icon: 'success', title: 'Restaurar acceso',
+      message: `¿Desea restaurar el acceso de <strong>${esc(nombre)}</strong>?`,
+      btnClass: 'btn-success', btnText: 'Restaurar acceso',
+      callback: () => toggleAcceso(id, true)
+    });
+  }
+}
+
+async function toggleAcceso(id, nuevoActivo) {
+  try {
+    const res = await apiFetch(`/personal/${id}/acceso`, { method: 'PATCH', body: JSON.stringify({ activo: nuevoActivo }) });
+    if (!res.ok) throw new Error("Error al cambiar acceso");
+    toast(nuevoActivo ? 'Acceso restaurado' : 'Acceso revocado', 'info');
+    closeModal('confirm-modal-overlay');
+    cargarPersonal();
+  } catch(e) { toast('Error de conexión', 'error'); }
+}
+
+function confirmarEliminarPersonal(id) {
+  const p      = PERSONAL_ALL.find(x => x.id_personal === id);
+  const nombre = p ? p.nombre_completo : `#${id}`;
+  mostrarConfirm({
+    icon: 'danger', title: 'Eliminar registro de personal',
+    message: `¿Está seguro de eliminar a <strong>${esc(nombre)}</strong>? Esta acción es irreversible.`,
+    btnClass: 'btn-danger', btnText: 'Eliminar Personal',
+    callback: () => eliminarPersonal(id)
+  });
+}
+
+async function eliminarPersonal(id) {
+  try {
+    const res = await apiFetch(`/personal/${id}`, { method: 'DELETE' });
+    if (!res.ok) throw new Error("Error al eliminar");
+    toast('Registro eliminado exitosamente', 'success');
+    closeModal('confirm-modal-overlay');
+    cargarPersonal();
+  } catch(e) { toast('Error de conexión', 'error'); }
+}
+</script>
+</body>
+</html>

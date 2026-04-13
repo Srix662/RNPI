@@ -1,0 +1,25 @@
+# Entornos virtuales
+venv/
+env/
+
+# Variables de entorno y secretos (¡MUY IMPORTANTE!)
+.env
+rnpi.env
+
+# Archivos compilados de Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Archivos de bases de datos locales (si llegaras a usar SQLite en el futuro)
+*.sqlite3
+*.db
+
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db
+
+# Archivos de editores de código (VS Code, PyCharm, etc.)
+.vscode/
+.idea/
